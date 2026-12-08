@@ -41,6 +41,39 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/btnAfiseazaLista" />
 
+    <EditText
+        android:id="@+id/etCautaNume"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:hint="@string/hint_cauta_nume"
+        android:inputType="text"
+        android:autofillHints=""
+        android:layout_marginTop="24dp"
+        app:layout_constraintEnd_toStartOf="@+id/btnCauta"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnImagini" />
+
+    <Button
+        android:id="@+id/btnCauta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/btn_cauta"
+        android:layout_marginStart="8dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/etCautaNume"
+        app:layout_constraintBaseline_toBaselineOf="@+id/etCautaNume" />
+
+    <Button
+        android:id="@+id/btnNumarTotal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="@string/btn_numar_total"
+        android:textSize="16sp"
+        android:layout_marginTop="16dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/etCautaNume" />
+
     <TextView
         android:id="@+id/tvRezultat"
         android:layout_width="0dp"
@@ -50,6 +83,6 @@
         android:layout_marginTop="24dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnImagini" />
+        app:layout_constraintTop_toBottomOf="@+id/btnNumarTotal" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -89,13 +89,32 @@ public class AddBmwActivity extends AppCompatActivity {
 
             BMW bmwNou = new BMW(nume, kg, an, esteSport, combustibil);
 
-            Intent resultIntent = new Intent();
-            Bundle bundle = new Bundle();
-            bundle.putSerializable("BMW_OBJECT", bmwNou);
-            resultIntent.putExtras(bundle);
-
-            setResult(RESULT_OK, resultIntent);
-            finish();
+            BMW bmwEditat = (BMW) getIntent().getSerializableExtra("BMW_OBJECT");
+            if (bmwEditat != null) {
+                // Modificare: păstrăm id-ul din baza de date al obiectului editat
+                bmwNou.setId(bmwEditat.getId());
+                trimiteRezultat(bmwNou);
+            } else {
+                // Adăugare: salvăm obiectul în baza de date.
+                // Room nu permite operații pe thread-ul principal, deci inserăm pe un thread separat.
+                BmwDao bmwDao = BmwDatabase.getInstance(getApplicationContext()).bmwDao();
+                new Thread(() -> {
+                    long idGenerat = bmwDao.insert(bmwNou);
+                    bmwNou.setId((int) idGenerat);
+                    // Revenim pe thread-ul principal ca să închidem activitatea
+                    runOnUiThread(() -> trimiteRezultat(bmwNou));
+                }).start();
+            }
         });
+    }
+
+    private void trimiteRezultat(BMW bmw) {
+        Intent resultIntent = new Intent();
+        Bundle bundle = new Bundle();
+        bundle.putSerializable("BMW_OBJECT", bmw);
+        resultIntent.putExtras(bundle);
+
+        setResult(RESULT_OK, resultIntent);
+        finish();
     }
 }

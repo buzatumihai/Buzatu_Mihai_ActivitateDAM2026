@@ -1,10 +1,17 @@
 package com.example.aplicatieexercitiuseminar4;
 
 import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
 
 import java.io.Serializable;
 
+@Entity(tableName = "bmw")
 public class BMW implements Serializable {
+    @PrimaryKey(autoGenerate = true)
+    private int id;
+
     private String nume;
     private int kg;
     private int an;
@@ -13,6 +20,7 @@ public class BMW implements Serializable {
 
     public BMW() { }
 
+    @Ignore
     public BMW(String nume, int kg, int an, boolean esteSport, String combustibil) {
         this.nume = nume;
         this.kg = kg;
@@ -20,6 +28,9 @@ public class BMW implements Serializable {
         this.esteSport = esteSport;
         this.combustibil = combustibil;
     }
+
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
     public String getNume() { return nume; }
     public void setNume(String nume) { this.nume = nume; }

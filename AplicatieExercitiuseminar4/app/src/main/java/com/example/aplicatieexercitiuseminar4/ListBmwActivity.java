@@ -15,6 +15,9 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class ListBmwActivity extends AppCompatActivity {
 
@@ -37,6 +40,10 @@ public class ListBmwActivity extends AppCompatActivity {
                         if (bmwModificat != null && idModificat < listaBmw.size()) {
                             // 1. Modificăm obiectul în cadrul listei la poziția respectivă
                             listaBmw.set(idModificat, bmwModificat);
+
+                            // Salvăm modificarea și în baza de date (pe un thread separat)
+                            BmwDao bmwDao = BmwDatabase.getInstance(getApplicationContext()).bmwDao();
+                            new Thread(() -> bmwDao.update(bmwModificat)).start();
 
                             // 2. Notificăm adapterul că au fost realizate modificări în sursa de date
                             adapter.notifyDataSetChanged();
@@ -96,6 +103,10 @@ public class ListBmwActivity extends AppCompatActivity {
             if (position >= 0 && position < listaBmw.size()) {
                 BMW bmwSters = listaBmw.remove(position);
 
+                // Ștergem obiectul și din baza de date (pe un thread separat)
+                BmwDao bmwDao = BmwDatabase.getInstance(getApplicationContext()).bmwDao();
+                new Thread(() -> bmwDao.delete(bmwSters)).start();
+
                 adapter.notifyDataSetChanged();
 
                 Toast.makeText(getApplicationContext(),
@@ -108,6 +119,35 @@ public class ListBmwActivity extends AppCompatActivity {
         });
 
         actualizeazaRezultat();
+
+        incarcaDinBazaDeDate();
+    }
+
+    // Aducem obiectele salvate în baza de date și le adăugăm în același ListView
+    private void incarcaDinBazaDeDate() {
+        BmwDao bmwDao = BmwDatabase.getInstance(getApplicationContext()).bmwDao();
+        new Thread(() -> {
+            // Selecția se face pe un thread separat (Room nu permite pe thread-ul principal)
+            List<BMW> bmwDinDb = bmwDao.getAll();
+
+            // Actualizarea interfeței se face doar pe thread-ul principal
+            runOnUiThread(() -> {
+                // Id-urile obiectelor deja afișate, ca să nu le adăugăm de două ori
+                Set<Integer> iduriExistente = new HashSet<>();
+                for (BMW bmw : listaBmw) {
+                    iduriExistente.add(bmw.getId());
+                }
+
+                for (BMW bmw : bmwDinDb) {
+                    if (!iduriExistente.contains(bmw.getId())) {
+                        listaBmw.add(bmw);
+                    }
+                }
+
+                adapter.notifyDataSetChanged();
+                actualizeazaRezultat();
+            });
+        }).start();
     }
 
     private void actualizeazaRezultat() {
